@@ -424,10 +424,10 @@ def _assess_layers(
     elif layers == "crust":
         return mesh_layers[:moho_idx], mask
     else:
-        o_core_idx = mesh.elemental_fields["layer"][
-            np.where(mesh.elemental_fields["fluid"] == 1)[0][0]
-        ]
-        o_core_idx = np.where(mesh_layers == o_core_idx)[0][0]
+        #o_core_idx = mesh.elemental_fields["layer"][
+        #    np.where(mesh.elemental_fields["fluid"] == 1)[0][0]
+        #]
+        o_core_idx = np.where(mesh_layers == np.float64(1.0))[0][0]
         if layers == "mantle":
             return mesh_layers[moho_idx:o_core_idx], mask
         elif layers == "core":
