@@ -368,11 +368,19 @@ def _create_mask(
     """
     # We create a boolean array to represent the mask
     mask = {}
+    #print(mesh.elemental_fields["block"])
     for layer in layers:
-        le_mask = np.zeros_like(mesh.elemental_fields["layer"], dtype=bool)
-        mask[str(layer)] = np.logical_or(
-            le_mask, mesh.elemental_fields["layer"] == layer
-        )
+        #print(layer)
+        try:
+            le_mask = np.zeros_like(mesh.elemental_fields["layer"], dtype=bool)
+            mask[str(layer)] = np.logical_or(
+                        le_mask, mesh.elemental_fields["layer"] == int(layer)
+                    )
+        except KeyError:
+            le_mask = np.zeros_like(mesh.elemental_fields["block"], dtype=bool)
+            mask[str(layer)] = np.logical_or(
+                        le_mask, np.flip(mesh.elemental_fields["block"]) == int(layer)
+                    )
     # mask = np.zeros_like(mesh.elemental_fields["layer"], dtype=bool)
     # for layer in layers:
     #     mask = np.logical_or(mask, mesh.elemental_fields["layer"] == layer)
@@ -393,13 +401,16 @@ def _assess_layers(
     """
     # We sort layers in descending order in order to make moho_idx make sense
     _ = mesh.get_elemental_fields()
-    mesh_layers = np.sort(np.unique(mesh.elemental_fields["layer"]))[::-1].astype(int)
+    try:
+        mesh_layers = np.sort(np.unique(mesh.elemental_fields["layer"]))[::-1].astype(int)
+    except KeyError:
+        mesh_layers = np.sort(np.unique(mesh.elemental_fields["block"]))[::-1].astype(int)
     # If requested layers are a list, we just check validity of list and return
     if isinstance(layers, (list, np.ndarray)):
-        if np.max(layers) > np.max(mesh_layers):
-            raise ValueError("Requested layers not in mesh")
-        if np.min(layers) < np.min(mesh_layers):
-            raise ValueError("Requested layers not in mesh")
+        #if np.max(layers) > np.max(mesh_layers):
+        #    raise ValueError("Requested layers not in mesh")
+        #if np.min(layers) < np.min(mesh_layers):
+        #    raise ValueError("Requested layers not in mesh")
         if set(mesh_layers) == set(layers):
             mask = False
         else:
@@ -500,9 +511,11 @@ def get_unique_points(
         # r_mesh_1d = (
         #     points.element_nodal_fields["z_node_1D"][mask].ravel() * 6371000.0
         # )
+        #print(layers, mask)
         unique_points = {}
         for layer in layers:
             nodes = points.get_element_nodes()[mask[str(layer)]]
+            #print(nodes)
             unique_points[str(layer)] = np.unique(
                 nodes.reshape((nodes.shape[0] * nodes.shape[1], nodes.shape[2])),
                 return_inverse=True,

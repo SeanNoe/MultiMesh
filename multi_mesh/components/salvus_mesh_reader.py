@@ -76,6 +76,8 @@ class SalvusMesh(object):
         if not type(indices) == str:
             indices = indices.decode()
         indices = indices.replace(" ", "")[1:-1].split("|")
+        if indices == ['']:
+            indices = ['block']
         return indices
 
     def get_elemental_fields(self):
@@ -84,7 +86,11 @@ class SalvusMesh(object):
         e_fields = {}
         for _i, param in enumerate(self.elemental_parameter_indices):
             with h5py.File(self.filename, "r") as dataset:
-                e_fields[param] = dataset["MODEL/element_data"][:, _i]
+                try:
+                    #print(param)
+                    e_fields[param] = dataset["MODEL/element_data"][:, _i]
+                except IndexError:
+                    e_fields[param] = dataset["MODEL/block"][:]
         return e_fields
 
     def get_element_nodal_fields(self):
